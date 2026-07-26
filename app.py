@@ -43,6 +43,13 @@ def create_app():
 # Expose app instance for gunicorn
 app = create_app()
 
+@app.route('/setup-db-force')
+def setup_db_force():
+    try:
+        init_db()
+        return "Database tables initialized successfully on Railway!"
+    except Exception as e:
+        return f"Failed to initialize database: {str(e)}"
 if __name__ == '__main__':
     try:
         init_db()
