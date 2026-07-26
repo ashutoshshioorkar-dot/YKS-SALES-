@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+{% set active_page = "b2b-clients" %}
+
+{% block page_title %}B2B Clients{% endblock %}
+
+{% block content %}
+<div class="page-header flex flex-between mt-16 mb-16">
+    <div class="search-input-wrapper flex gap-8" style="align-items: center;">
+        <i data-lucide="search"></i>
+        <input type="text" class="search-input form-input" id="search-clients" placeholder="Search clients...">
+    </div>
+    <button class="btn btn-primary" id="btn-add-client">
+        <i data-lucide="plus"></i> Add Client
+    </button>
+</div>
+
+<div class="filter-bar mt-16 mb-16">
+    <button class="filter-pill active">All</button>
+    <button class="filter-pill">Active</button>
+    <button class="filter-pill">Completed</button>
+</div>
+
+<div class="table-container">
+    <table class="data-table" id="clients-table">
+        <thead>
+            <tr>
+                <th>Logo</th>
+                <th>Brand Name</th>
+                <th>Contact</th>
+                <th>Assigned To</th>
+                <th>Orders</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody id="clients-tbody">
+            <!-- Populated by JS -->
+        </tbody>
+    </table>
+    <div class="empty-state" id="clients-empty" style="display: none;">
+        <i class="empty-state-icon" data-lucide="building-2"></i>
+        <div class="empty-state-title">No clients found</div>
+        <div class="empty-state-message">Try adjusting your search or add a new client.</div>
+    </div>
+</div>
+
+<!-- Add Client Modal -->
+<div class="modal-overlay" id="add-client-modal">
+    <div class="modal">
+        <div class="modal-header">
+            <h3 class="modal-title">Add B2B Client</h3>
+            <button class="modal-close btn-icon"><i data-lucide="x"></i></button>
+        </div>
+        <div class="modal-body">
+            <form id="add-client-form">
+                <div class="form-group">
+                    <label class="form-label">Brand Name</label>
+                    <input type="text" class="form-input" name="brand_name" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Brand Logo</label>
+                    <div class="file-upload" id="client-logo-upload">
+                        <i class="file-upload-icon" data-lucide="upload-cloud"></i>
+                        <div class="file-upload-text">Drag and drop or click to upload</div>
+                        <input type="file" name="brand_logo" id="brand_logo_input" accept="image/*" style="display: none;">
+                        <img class="file-upload-preview" src="" style="display: none; max-width: 100px;">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Phone Number</label>
+                    <input type="text" class="form-input" name="phone" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Email</label>
+                    <input type="email" class="form-input" name="email">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Assigned Employee</label>
+                    <input type="text" class="form-input" name="assigned_employee">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Status</label>
+                    <select class="form-select" name="status">
+                        <option value="Active">Active</option>
+                        <option value="Completed">Completed</option>
+                    </select>
+                </div>
+            </form>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-ghost modal-close">Cancel</button>
+            <button class="btn btn-primary" form="add-client-form" type="submit">Add Client</button>
+        </div>
+    </div>
+</div>
+
+<!-- Client Detail Drawer -->
+<div class="drawer-overlay" id="client-drawer">
+    <div class="drawer">
+        <div class="drawer-header">
+            <h3 class="drawer-title">Client Details</h3>
+            <button class="modal-close btn-icon"><i data-lucide="x"></i></button>
+        </div>
+        <div class="drawer-body">
+            <div class="drawer-section" id="client-details-section">
+                <!-- Populated by JS -->
+            </div>
+            <div class="drawer-section">
+                <h4 class="drawer-section-title">Orders</h4>
+                <div id="client-orders-list">
+                    <div class="empty-state"><div class="empty-state-message">No orders yet</div></div>
+                </div>
+            </div>
+            <div class="drawer-section">
+                <h4 class="drawer-section-title">Notes</h4>
+                <form id="add-client-note-form" class="mb-16">
+                    <div class="form-group">
+                        <textarea class="form-textarea" id="client-note-input" placeholder="Add a note..."></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-sm">Add Note</button>
+                </form>
+                <div class="notes-list" id="client-notes-list">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+            <div class="drawer-section">
+                <h4 class="drawer-section-title">Documents</h4>
+                <div class="empty-state"><div class="empty-state-message">Coming Soon</div></div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/b2b-clients.js"></script>
+<script src="/static/js/client-detail.js"></script>
+{% endblock %}

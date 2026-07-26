@@ -1,0 +1,235 @@
+{% extends "base.html" %}
+{% set active_page = "dashboard" %}
+
+{% block page_title %}Sales Dashboard{% endblock %}
+
+{% block content %}
+<div class="page-header flex flex-between mt-16 mb-16">
+    <h2>Overview</h2>
+    <button class="btn btn-primary" id="btn-add-lead">
+        <i data-lucide="plus"></i> Add Lead
+    </button>
+</div>
+
+<div class="summary-cards">
+    <div class="summary-card" data-type="total">
+        <div class="summary-card-icon"><i data-lucide="users"></i></div>
+        <div class="summary-card-value">0</div>
+        <div class="summary-card-label">Total Leads</div>
+    </div>
+    <div class="summary-card" data-type="new-lead">
+        <div class="summary-card-icon"><i data-lucide="user-plus"></i></div>
+        <div class="summary-card-value">0</div>
+        <div class="summary-card-label">New Leads</div>
+    </div>
+    <div class="summary-card" data-type="interested">
+        <div class="summary-card-icon"><i data-lucide="star"></i></div>
+        <div class="summary-card-value">0</div>
+        <div class="summary-card-label">Interested</div>
+    </div>
+    <div class="summary-card" data-type="hot-lead">
+        <div class="summary-card-icon"><i data-lucide="flame"></i></div>
+        <div class="summary-card-value">0</div>
+        <div class="summary-card-label">Hot Leads</div>
+    </div>
+    <div class="summary-card" data-type="b2b">
+        <div class="summary-card-icon"><i data-lucide="building-2"></i></div>
+        <div class="summary-card-value">0</div>
+        <div class="summary-card-label">Potential B2B</div>
+    </div>
+    <div class="summary-card" data-type="converted">
+        <div class="summary-card-icon"><i data-lucide="check-circle"></i></div>
+        <div class="summary-card-value">0</div>
+        <div class="summary-card-label">Converted</div>
+    </div>
+    <div class="summary-card" data-type="lost">
+        <div class="summary-card-icon"><i data-lucide="x-circle"></i></div>
+        <div class="summary-card-value">0</div>
+        <div class="summary-card-label">Lost</div>
+    </div>
+</div>
+
+<div class="filter-bar mt-16 mb-16">
+    <button class="filter-pill active">All</button>
+    <button class="filter-pill">New Lead</button>
+    <button class="filter-pill">Interested</button>
+    <button class="filter-pill">Hot Lead</button>
+    <button class="filter-pill">Potential B2B</button>
+    <button class="filter-pill">Converted</button>
+    <button class="filter-pill">Lost</button>
+</div>
+
+<div class="table-container">
+    <div class="table-responsive">
+        <table class="data-table" id="leads-table">
+            <thead>
+                <tr>
+                    <th>Lead</th>
+                    <th>Original Message</th>
+                    <th>Label</th>
+                    <th>SLA</th>
+                    <th>Assigned To</th>
+                    <th>Contacted</th>
+                    <th>Sample</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="leads-tbody">
+                <!-- Populated by JS -->
+            </tbody>
+        </table>
+    </div>
+    <div class="empty-state" id="leads-empty" style="display: none;">
+        <i class="empty-state-icon" data-lucide="users"></i>
+        <div class="empty-state-title">No leads found</div>
+        <div class="empty-state-message">Add a lead to get started.</div>
+        <button class="btn btn-primary mt-16" id="btn-empty-add-lead">Add Lead</button>
+    </div>
+</div>
+
+<!-- Add Lead Modal -->
+<div class="modal-overlay" id="add-lead-modal">
+    <div class="modal">
+        <div class="modal-header">
+            <h3 class="modal-title">Add New Lead</h3>
+            <button class="modal-close btn-icon"><i data-lucide="x"></i></button>
+        </div>
+        <div class="modal-body">
+            <form id="add-lead-form">
+                <div class="form-group">
+                    <label class="form-label">Client Name</label>
+                    <input type="text" class="form-input" name="client_name" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Phone Number</label>
+                    <input type="text" class="form-input" name="phone" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Original Client Message</label>
+                    <textarea class="form-textarea" name="original_message"></textarea>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Lead Source</label>
+                    <select class="form-select" name="lead_source">
+                        <option value="WhatsApp">WhatsApp</option>
+                        <option value="Website">Website</option>
+                        <option value="Instagram">Instagram</option>
+                        <option value="Email">Email</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+            </form>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-ghost modal-close">Cancel</button>
+            <button class="btn btn-primary" form="add-lead-form" type="submit">Add Lead</button>
+        </div>
+    </div>
+</div>
+
+<!-- Lead Detail Drawer -->
+<div class="drawer-overlay" id="lead-drawer">
+    <div class="drawer">
+        <div class="drawer-header">
+            <h3 class="drawer-title">Lead Details</h3>
+            <button class="modal-close btn-icon"><i data-lucide="x"></i></button>
+        </div>
+        <div class="drawer-body">
+            <div class="drawer-section">
+                <div class="detail-card" id="drawer-client-details">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+            <div class="drawer-section">
+                <h4 class="drawer-section-title">Original Message</h4>
+                <div class="detail-card" id="drawer-original-message">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+            <div class="drawer-section">
+                <div class="form-group">
+                    <label class="form-label">Change Label</label>
+                    <select class="form-select" id="drawer-label-select">
+                        <option value="New Lead">New Lead</option>
+                        <option value="Interested">Interested</option>
+                        <option value="Hot Lead">Hot Lead</option>
+                        <option value="Potential B2B">Potential B2B</option>
+                        <option value="Converted">Converted</option>
+                        <option value="Lost">Lost</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Assign Employee</label>
+                    <input type="text" class="form-input" id="drawer-assign-employee">
+                </div>
+            </div>
+            <div class="drawer-section">
+                <h4 class="drawer-section-title">Actions</h4>
+                <div class="action-buttons grid gap-8" style="display: grid; grid-template-columns: 1fr 1fr;">
+                    <button class="btn btn-secondary" id="btn-mark-contacted"><i data-lucide="phone-call"></i> Mark Contacted</button>
+                    <button class="btn btn-secondary" id="btn-whatsapp"><i data-lucide="message-circle"></i> WhatsApp</button>
+                    <button class="btn btn-secondary" id="btn-quotation"><i data-lucide="file-text"></i> Generate Quotation</button>
+                    <button class="btn btn-secondary" id="btn-send-docs"><i data-lucide="send"></i> Send Documents</button>
+                    <button class="btn btn-secondary" id="btn-mark-sample" style="grid-column: span 2;"><i data-lucide="package-check"></i> Mark Sample Purchased</button>
+                </div>
+            </div>
+            <div class="drawer-section">
+                <h4 class="drawer-section-title">Follow-up Notes</h4>
+                <form id="add-note-form" class="mb-16">
+                    <div class="form-group">
+                        <textarea class="form-textarea" id="note-input" placeholder="Add a note..."></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-sm">Add Note</button>
+                </form>
+                <div class="notes-list" id="drawer-notes-list">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quotation Modal -->
+<div class="modal-overlay" id="quotation-modal">
+    <div class="modal" style="max-width: 720px;">
+        <div class="modal-header">
+            <h3 class="modal-title">Generate Quotation</h3>
+            <button class="modal-close btn-icon"><i data-lucide="x"></i></button>
+        </div>
+        <div class="modal-body">
+            <div class="quotation-builder">
+                <table class="quotation-table" style="width: 100%;">
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>Qty</th>
+                            <th>Price (₹)</th>
+                            <th>Subtotal (₹)</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody id="quotation-items">
+                        <!-- Populated by JS -->
+                    </tbody>
+                </table>
+                <button class="btn btn-ghost btn-sm mt-16" id="btn-add-product-row"><i data-lucide="plus"></i> Add Product</button>
+                <div class="quotation-totals mt-16" style="text-align: right;">
+                    <div class="total-row">Subtotal: <span id="quotation-subtotal">₹0.00</span></div>
+                    <div class="grand-total" style="font-weight: bold; font-size: 1.2rem;">Grand Total: <span id="quotation-grand-total">₹0.00</span></div>
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-primary" id="btn-save-quotation">Save Quotation</button>
+            <button class="btn btn-secondary" id="btn-generate-pdf">Generate PDF</button>
+            <button class="btn btn-secondary" id="btn-send-wa">Send to WhatsApp</button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/dashboard.js"></script>
+<script src="/static/js/lead-detail.js"></script>
+<script src="/static/js/quotation.js"></script>
+{% endblock %}
