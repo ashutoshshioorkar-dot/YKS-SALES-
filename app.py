@@ -55,7 +55,11 @@ if __name__ == '__main__':
         init_db()
     except Exception as e:
         print(f"Warning: Database initialization error: {e}")
-        print("Make sure PostgreSQL is running and the 'yks_sales' database exists.")
-        print("Create it with: createdb yks_sales")
-    print("YKS Sales OS running at http://localhost:5000")
-    app.run(debug=True, port=5000)
+        print("Make sure PostgreSQL is running.")
+    
+    # FIX: Read the dynamic port assigned by Railway, fallback to 5000 for local testing
+    port = int(os.environ.get("PORT", 5000))
+    
+    print(f"YKS Sales OS running on port {port}")
+    # FIX: Bind host to 0.0.0.0 so Railway can route traffic into the container
+    app.run(host="0.0.0.0", port=port, debug=False) 
